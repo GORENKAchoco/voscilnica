@@ -24,10 +24,21 @@
         margin: 0;
         overflow: hidden;
         background:
-          radial-gradient(ellipse at 15% 82%, rgb(40 101 183 / 35%) 0, transparent 42%),
-          radial-gradient(ellipse at 88% 40%, rgb(118 43 163 / 28%) 0, transparent 38%),
-          radial-gradient(ellipse at 50% 110%, #344d91 0, transparent 52%),
-          linear-gradient(180deg, #080d2c 0%, #151b50 55%, #26345d 100%);
+          radial-gradient(ellipse at 12% 68%, rgb(35 135 183 / 34%) 0, transparent 38%),
+          radial-gradient(ellipse at 82% 35%, rgb(132 60 196 / 30%) 0, transparent 42%),
+          radial-gradient(ellipse at 50% 115%, #5279ad 0, transparent 56%),
+          linear-gradient(180deg, #070b25 0%, #111a43 38%, #202c60 72%, #354876 100%);
+      }
+
+      body::before {
+        position: fixed;
+        z-index: 0;
+        inset: 0;
+        background:
+          radial-gradient(ellipse at 18% 55%, rgb(48 222 183 / 8%), transparent 34%),
+          radial-gradient(ellipse at 78% 72%, rgb(255 184 96 / 9%), transparent 30%);
+        content: "";
+        pointer-events: none;
       }
 
       canvas {
@@ -104,66 +115,34 @@
         outline-offset: 4px;
       }
 
-      .controls {
+      .discovery {
         position: fixed;
-        z-index: 2;
-        top: 1rem;
+        z-index: 3;
+        right: 1rem;
+        bottom: 1rem;
         left: 1rem;
-        width: min(17rem, calc(100vw - 2rem));
-        color: #f5f6ff;
-        font-size: 0.9rem;
-        pointer-events: auto;
-      }
-
-      .controls summary {
         width: fit-content;
-        border: 1px solid rgb(255 255 255 / 32%);
+        max-width: min(30rem, calc(100vw - 2rem));
+        margin: 0 auto;
+        border: 1px solid rgb(255 255 255 / 28%);
         border-radius: 999px;
-        padding: 0.65rem 0.95rem;
-        background: rgb(12 17 51 / 78%);
-        box-shadow: 0 6px 24px rgb(0 0 0 / 20%);
-        cursor: pointer;
-        list-style: none;
+        padding: 0.75rem 1.1rem;
+        color: #fff5d5;
+        background: rgb(12 17 51 / 90%);
+        box-shadow: 0 8px 32px rgb(0 0 0 / 30%), 0 0 24px rgb(255 216 122 / 18%);
+        font-size: 0.92rem;
+        line-height: 1.4;
+        text-align: center;
+        opacity: 0;
+        transform: translateY(0.5rem);
+        transition: opacity 220ms ease, transform 220ms ease;
+        pointer-events: none;
         backdrop-filter: blur(12px);
       }
 
-      .controls summary::-webkit-details-marker {
-        display: none;
-      }
-
-      .control-list {
-        display: grid;
-        gap: 0.7rem;
-        margin-top: 0.6rem;
-        border: 1px solid rgb(255 255 255 / 22%);
-        border-radius: 1rem;
-        padding: 0.9rem;
-        background: rgb(12 17 51 / 88%);
-        box-shadow: 0 12px 32px rgb(0 0 0 / 25%);
-        backdrop-filter: blur(14px);
-      }
-
-      .control-list label {
-        display: grid;
-        gap: 0.25rem;
-        color: #dce5ff;
-        font-size: 0.78rem;
-      }
-
-      .control-list select {
-        width: 100%;
-        border: 1px solid rgb(255 255 255 / 28%);
-        border-radius: 0.55rem;
-        padding: 0.5rem 0.6rem;
-        color: white;
-        background: #202750;
-        font: inherit;
-        font-size: 0.88rem;
-      }
-
-      .control-list select:focus-visible {
-        outline: 2px solid #ffe083;
-        outline-offset: 2px;
+      .discovery.is-visible {
+        opacity: 1;
+        transform: translateY(0);
       }
 
       @keyframes arrive {
@@ -182,40 +161,14 @@
     </style>
   </head>
   <body>
-    <details class="controls">
-      <summary>🎆 Nastavi ognjemet</summary>
-      <div class="control-list">
-        <label for="firework-color">Barve
-          <select id="firework-color">
-            <option value="rainbow">Mavrične</option>
-            <option value="neon">Neonske</option>
-            <option value="gold">Zlata in rdeča</option>
-          </select>
-        </label>
-        <label for="firework-shape">Oblika
-          <select id="firework-shape">
-            <option value="mix">Mešanica</option>
-            <option value="circle">Krog</option>
-            <option value="star">Zvezda</option>
-            <option value="heart">Srce</option>
-          </select>
-        </label>
-        <label for="firework-size">Velikost
-          <select id="firework-size">
-            <option value="large">Velik</option>
-            <option value="medium">Srednji</option>
-            <option value="small">Majhen</option>
-          </select>
-        </label>
-      </div>
-    </details>
     <main>
       <section class="greeting" aria-labelledby="title">
         <h1 id="title">Srečno novo leto<span>2027!</span></h1>
         <p class="message">Naj bo novo leto polno toplih trenutkov, veselja in čudovitih presenečenj.</p>
-        <button id="firework-button" type="button">🎆 Izstreli ognjemet!</button>
+        <button id="firework-button" type="button">🎆 PRIŽGI OGNJEMET</button>
       </section>
     </main>
+    <p class="discovery" id="discovery-message" role="status" aria-live="polite"></p>
     <script type="module">
       import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
@@ -230,7 +183,7 @@
       document.body.prepend(renderer.domElement);
 
       const random = (min, max) => min + Math.random() * (max - min);
-      const snowCount = window.innerWidth < 600 ? 650 : 1100;
+      const snowCount = window.innerWidth < 600 ? 180 : 340;
       const snowPositions = new Float32Array(snowCount * 3);
       const snowSpeeds = new Float32Array(snowCount);
 
@@ -238,7 +191,7 @@
         snowPositions[i * 3] = random(-8, 8);
         snowPositions[i * 3 + 1] = random(-5, 5);
         snowPositions[i * 3 + 2] = random(-2, 2);
-        snowSpeeds[i] = random(0.45, 1.25);
+        snowSpeeds[i] = random(0.32, 0.8);
       }
 
       const snowGeometry = new THREE.BufferGeometry();
@@ -247,7 +200,7 @@
         snowGeometry,
         new THREE.PointsMaterial({
           color: 0xe7f1ff,
-          size: 2.6,
+          size: 4.8,
           transparent: true,
           opacity: 0.94,
           depthWrite: false,
@@ -255,99 +208,576 @@
       );
       scene.add(snow);
 
-      const starPositions = new Float32Array(220 * 3);
-      for (let i = 0; i < 220; i++) {
-        starPositions[i * 3] = random(-8, 8);
-        starPositions[i * 3 + 1] = random(-4.5, 4.5);
-        starPositions[i * 3 + 2] = -1;
+      const nearSnowCount = window.innerWidth < 600 ? 55 : 100;
+      const nearSnowPositions = new Float32Array(nearSnowCount * 3);
+      const nearSnowSpeeds = new Float32Array(nearSnowCount);
+      for (let i = 0; i < nearSnowCount; i++) {
+        nearSnowPositions[i * 3] = random(-8, 8);
+        nearSnowPositions[i * 3 + 1] = random(-5, 5);
+        nearSnowPositions[i * 3 + 2] = 2.5;
+        nearSnowSpeeds[i] = random(0.65, 1.2);
+      }
+      const nearSnowGeometry = new THREE.BufferGeometry();
+      nearSnowGeometry.setAttribute("position", new THREE.BufferAttribute(nearSnowPositions, 3));
+      scene.add(new THREE.Points(
+        nearSnowGeometry,
+        new THREE.PointsMaterial({
+          color: 0xffffff,
+          size: 7.2,
+          transparent: true,
+          opacity: 0.68,
+          depthWrite: false,
+        }),
+      ));
+
+      const backgroundStarCount = 340;
+      const backgroundStarPositions = new Float32Array(backgroundStarCount * 3);
+      const initialHalfWidth = 5 * (window.innerWidth / window.innerHeight);
+      for (let i = 0; i < backgroundStarCount; i++) {
+        backgroundStarPositions[i * 3] = random(-initialHalfWidth, initialHalfWidth);
+        backgroundStarPositions[i * 3 + 1] = random(-4.5, 4.5);
+        backgroundStarPositions[i * 3 + 2] = -1;
       }
       const starGeometry = new THREE.BufferGeometry();
-      starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+      starGeometry.setAttribute("position", new THREE.BufferAttribute(backgroundStarPositions, 3));
       const starMaterial = new THREE.PointsMaterial({
         color: 0xffe6a8,
-        size: 2.2,
+        size: 2.8,
         transparent: true,
         opacity: 0.95,
         depthWrite: false,
       });
       scene.add(new THREE.Points(starGeometry, starMaterial));
 
+      scene.add(new THREE.HemisphereLight(0xc9dcff, 0x182043, 1.25));
+      const moonlight = new THREE.PointLight(0x84baff, 2.2, 15, 2);
+      moonlight.position.set(-initialHalfWidth + 1.35, 3.25, 1);
+      scene.add(moonlight);
+
+      const moon = new THREE.Group();
+      moon.position.set(-initialHalfWidth + 1.35, 3.25, -2.2);
+      const moonDisc = new THREE.Mesh(
+        new THREE.SphereGeometry(0.62, 32, 24),
+        new THREE.MeshStandardMaterial({
+          color: 0xfff0cf,
+          roughness: 0.82,
+          emissive: 0xf4cf8d,
+          emissiveIntensity: 0.28,
+        }),
+      );
+      moon.add(moonDisc);
+      const craterMaterial = new THREE.MeshStandardMaterial({
+        color: 0xd8c6aa,
+        roughness: 1,
+        transparent: true,
+        opacity: 0.48,
+      });
+      [
+        [-0.18, 0.16, 0.53, 0.11],
+        [0.2, -0.07, 0.55, 0.075],
+        [-0.05, -0.25, 0.56, 0.055],
+      ].forEach(([x, y, z, radius]) => {
+        const crater = new THREE.Mesh(
+          new THREE.SphereGeometry(radius, 12, 8),
+          craterMaterial,
+        );
+        crater.position.set(x, y, z);
+        moon.add(crater);
+      });
+      scene.add(moon);
+
+      const horizon = new THREE.Group();
+      const mountainMeshes = [];
+      const mountainColors = [0x142447, 0x1a2e54, 0x223966, 0x2d4773];
+      for (let layer = 0; layer < 2; layer++) {
+        const mountainCount = layer === 0 ? 8 : 6;
+        for (let i = 0; i < mountainCount; i++) {
+          const ratio = mountainCount === 1 ? 0 : i / (mountainCount - 1) * 2 - 1;
+          const radius = random(layer === 0 ? 1.6 : 2.2, layer === 0 ? 2.7 : 3.4);
+          const height = random(layer === 0 ? 1.8 : 1.1, layer === 0 ? 3 : 1.9);
+          const baseY = -5.1;
+          const z = layer === 0 ? -3.2 : -1.8;
+          const material = new THREE.MeshStandardMaterial({
+            color: mountainColors[Math.floor(Math.random() * mountainColors.length)],
+            roughness: 0.95,
+            transparent: layer === 1,
+            opacity: layer === 1 ? 0.72 : 1,
+          });
+          const body = new THREE.Mesh(
+            new THREE.ConeGeometry(radius, height, 7),
+            material,
+          );
+          body.position.set(ratio * initialHalfWidth, baseY + height / 2, z);
+          horizon.add(body);
+
+          const capHeight = height * 0.32;
+          const cap = new THREE.Mesh(
+            new THREE.ConeGeometry(radius * 0.38, capHeight, 7),
+            new THREE.MeshStandardMaterial({
+              color: layer === 0 ? 0xb8cde5 : 0xd7e6f4,
+              roughness: 0.9,
+              transparent: layer === 1,
+              opacity: layer === 1 ? 0.78 : 1,
+            }),
+          );
+          cap.position.set(ratio * initialHalfWidth, baseY + height - capHeight * 0.42, z + 0.03);
+          horizon.add(cap);
+          mountainMeshes.push({ body, cap, ratio, baseY, height, capHeight });
+        }
+      }
+      scene.add(horizon);
+
+      const fireflyCount = window.innerWidth < 600 ? 20 : 34;
+      const fireflyGeometry = new THREE.SphereGeometry(0.045, 10, 8);
+      const fireflyMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xaaff8d,
+        emissiveIntensity: 2.6,
+        roughness: 0.3,
+      });
+      const fireflies = new THREE.InstancedMesh(fireflyGeometry, fireflyMaterial, fireflyCount);
+      const fireflyEntries = [];
+      const fireflyColors = [0xafff87, 0xffe68a, 0x89ffe6];
+      const fireflyColor = new THREE.Color();
+      const fireflyDummy = new THREE.Object3D();
+      for (let i = 0; i < fireflyCount; i++) {
+        const x = random(-initialHalfWidth + 0.3, initialHalfWidth - 0.3);
+        const y = random(-3.9, 1.1);
+        const z = random(0.6, 2.4);
+        const phase = random(0, Math.PI * 2);
+        fireflyEntries.push({
+          x,
+          xRatio: x / initialHalfWidth,
+          y,
+          z,
+          phase,
+          speed: random(0.6, 1.5),
+        });
+        fireflyDummy.position.set(x, y, z);
+        fireflyDummy.scale.setScalar(random(0.7, 1.35));
+        fireflyDummy.updateMatrix();
+        fireflies.setMatrixAt(i, fireflyDummy.matrix);
+        fireflyColor.setHex(fireflyColors[i % fireflyColors.length]);
+        fireflies.setColorAt(i, fireflyColor);
+      }
+      fireflies.instanceMatrix.needsUpdate = true;
+      if (fireflies.instanceColor) fireflies.instanceColor.needsUpdate = true;
+      scene.add(fireflies);
+      const fireflyLights = fireflyEntries.slice(0, 3).map((fly, index) => {
+        const light = new THREE.PointLight(fireflyColors[index], 0.65, 2.3, 2);
+        light.position.set(fly.x, fly.y, fly.z);
+        scene.add(light);
+        return { light, fly };
+      });
+
+      const auroraMaterial = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uTime: { value: 0 } },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          uniform float uTime;
+          void main() {
+            float wave = 0.53 + sin(vUv.x * 8.0 + uTime * 0.18) * 0.075
+              + sin(vUv.x * 3.0 - uTime * 0.12) * 0.045;
+            float band = exp(-pow((vUv.y - wave) / 0.12, 2.0));
+            float veil = exp(-pow((vUv.y - wave - 0.13) / 0.2, 2.0));
+            vec3 color = mix(vec3(0.13, 0.95, 0.72), vec3(0.36, 0.48, 1.0), vUv.x);
+            float shimmer = 0.72 + 0.28 * sin(vUv.x * 20.0 + uTime * 0.35);
+            gl_FragColor = vec4(color, (band * 0.17 + veil * 0.035) * shimmer);
+          }
+        `,
+      });
+      const aurora = new THREE.Mesh(new THREE.PlaneGeometry(24, 9), auroraMaterial);
+      aurora.position.set(0, 3.15, -3.5);
+      scene.add(aurora);
+
+      const interactiveTargets = [];
+      const ornaments = [];
+      const gifts = [];
+      const twinklingStars = [];
+      const clickMessages = [
+        "Naj ti novo leto zasije z novimi priložnostmi.",
+        "Najlepše stvari so pogosto čisto majhni trenutki.",
+        "Želim ti leto, polno smeha in toplih objemov.",
+        "Naj se ti uresniči vsaj ena čisto posebna želja.",
+        "Pošiljam ti ščepec zvezdnega prahu za srečo!",
+        "Naj bo tvoj koledar poln dni, ki se jih veseliš.",
+        "Naj pogum odpre vrata čudovitim začetkom.",
+        "Naj te spremljata mir in dobra družba.",
+        "Naj se iz majhnih idej rodijo velike stvari.",
+        "Naj bo vsak nov začetek malo čaroben.",
+        "Naj bo več smeha kot skrbi.",
+        "Naj te presenetijo lepe novice.",
+        "Naj ti nikoli ne zmanjka razlogov za slavje.",
+        "Naj bo leto prijazno do tvojih sanj.",
+        "Naj bo tvoj dom poln topline.",
+        "Naj vsaka ovira skriva novo priložnost.",
+        "Naj te spremlja sreča na vsakem koraku.",
+        "Naj bodo dnevi svetli in večeri mirni.",
+        "Naj bo pred tabo leto nepozabnih zgodb.",
+        "Naj te čaka veliko prijetnih presenečenj.",
+        "Naj dobro vedno najde pot nazaj do tebe.",
+      ];
+      const discovery = document.querySelector("#discovery-message");
+      let discoveryTimer;
+      let hoveredTarget = null;
+      let starPulse = 0;
+
+      function showDiscovery(message) {
+        discovery.textContent = message;
+        discovery.classList.add("is-visible");
+        window.clearTimeout(discoveryTimer);
+        discoveryTimer = window.setTimeout(() => {
+          discovery.classList.remove("is-visible");
+        }, 3600);
+      }
+
+      function registerInteractive(object, data) {
+        object.userData.interaction = data;
+        object.userData.baseScale = object.scale.clone();
+        interactiveTargets.push(object);
+      }
+
+      const tree = new THREE.Group();
+      const viewportHalfWidth = 5 * (window.innerWidth / window.innerHeight);
+      const initialAspect = window.innerWidth / window.innerHeight;
+      const treeScale = initialAspect < 0.9 ? 0.68 : 1;
+      tree.scale.setScalar(treeScale);
+      tree.position.set(
+        initialAspect < 0.9
+          ? Math.max(0, viewportHalfWidth - 1.15)
+          : Math.max(1.25, viewportHalfWidth - 1.9),
+        0,
+        0,
+      );
+      scene.add(tree);
+
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.2, 0.28, 0.9, 12),
+        new THREE.MeshStandardMaterial({ color: 0x75452d, roughness: 0.82 }),
+      );
+      trunk.position.set(0, -3.92, 0);
+      tree.add(trunk);
+
+      const treeGreens = [0x087b61, 0x07916a, 0x0b705c];
+      [
+        { radius: 1.2, height: 2, y: -3.15 },
+        { radius: 0.94, height: 1.85, y: -2.35 },
+        { radius: 0.68, height: 1.65, y: -1.62 },
+      ].forEach((tier, index) => {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(tier.radius, tier.height, 12, 1),
+          new THREE.MeshStandardMaterial({
+            color: treeGreens[index],
+            roughness: 0.68,
+            metalness: 0.08,
+            emissive: treeGreens[index],
+            emissiveIntensity: 0.12,
+          }),
+        );
+        cone.position.set(0, tier.y, 0);
+        tree.add(cone);
+      });
+
+      const snowBase = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 24, 12),
+        new THREE.MeshStandardMaterial({
+          color: 0xd9edff,
+          roughness: 0.32,
+          metalness: 0.08,
+          emissive: 0x526d9a,
+          emissiveIntensity: 0.18,
+        }),
+      );
+      snowBase.position.set(0, -4.43, 0);
+      snowBase.scale.set(1.65, 0.2, 0.58);
+      tree.add(snowBase);
+
+      const bulbGeometry = new THREE.SphereGeometry(0.045, 8, 8);
+      const bulbMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xffffff,
+        emissiveIntensity: 1.7,
+        roughness: 0.25,
+      });
+      const bulbCount = 46;
+      const bulbs = new THREE.InstancedMesh(bulbGeometry, bulbMaterial, bulbCount);
+      const bulbColors = [0xffc857, 0x53e8ff, 0xff62bd, 0xffffff];
+      const bulbDummy = new THREE.Object3D();
+      const bulbColor = new THREE.Color();
+      for (let i = 0; i < bulbCount; i++) {
+        const y = -4.05 + (i / (bulbCount - 1)) * 3.05;
+        const radius = 1.15 * (1 - (y + 4.05) / 4.1);
+        const angle = i * 2.399;
+        bulbDummy.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius * 0.32);
+        bulbDummy.scale.setScalar(random(0.8, 1.3));
+        bulbDummy.updateMatrix();
+        bulbs.setMatrixAt(i, bulbDummy.matrix);
+        bulbColor.setHex(bulbColors[i % bulbColors.length]);
+        bulbs.setColorAt(i, bulbColor);
+      }
+      bulbs.instanceMatrix.needsUpdate = true;
+      if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true;
+      tree.add(bulbs);
+
+      const ornamentColors = [0xff435f, 0xffd166, 0x45d9ff, 0xc98bff, 0xfff1c1, 0x44e0a1];
+      const ornamentGeometry = new THREE.SphereGeometry(0.115, 18, 14);
+      for (let i = 0; i < 21; i++) {
+        const y = -3.82 + (i % 7) * 0.43;
+        const tierRadius = 1.2 * (1 - (y + 4.15) / 4.25);
+        const angle = i * 2.4;
+        const color = ornamentColors[i % ornamentColors.length];
+        const ornament = new THREE.Mesh(
+          ornamentGeometry,
+          new THREE.MeshPhysicalMaterial({
+            color,
+            metalness: 0.38,
+            roughness: 0.16,
+            clearcoat: 1,
+            clearcoatRoughness: 0.08,
+            emissive: color,
+            emissiveIntensity: 0.32,
+          }),
+        );
+        ornament.position.set(
+          Math.cos(angle) * tierRadius,
+          y,
+          Math.sin(angle) * tierRadius * 0.35 + 0.16,
+        );
+        ornament.scale.setScalar(random(0.8, 1.18));
+        tree.add(ornament);
+        const entry = { object: ornament, phase: random(0, Math.PI * 2) };
+        ornaments.push(entry);
+        registerInteractive(ornament, {
+          kind: "ornament",
+          message: clickMessages[i % clickMessages.length],
+          entry,
+        });
+      }
+
+      const treeStarShape = new THREE.Shape();
+      for (let i = 0; i < 10; i++) {
+        const angle = Math.PI / 2 + i * Math.PI / 5;
+        const radius = i % 2 === 0 ? 0.34 : 0.15;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius;
+        if (i === 0) treeStarShape.moveTo(x, y);
+        else treeStarShape.lineTo(x, y);
+      }
+      treeStarShape.closePath();
+      const treeStar = new THREE.Mesh(
+        new THREE.ShapeGeometry(treeStarShape),
+        new THREE.MeshPhysicalMaterial({
+          color: 0xffe083,
+          emissive: 0xffb52e,
+          emissiveIntensity: 2.1,
+          metalness: 0.38,
+          roughness: 0.18,
+          side: THREE.DoubleSide,
+        }),
+      );
+      treeStar.position.set(0, -0.72, 0.18);
+      tree.add(treeStar);
+      registerInteractive(treeStar, {
+        kind: "tree-star",
+        message: "✨ Naj ti nova leta prinesejo svetlobo, pogum in veliko čarobnih trenutkov!",
+      });
+
+      const starLight = new THREE.PointLight(0xffd66b, 2.4, 4, 2);
+      starLight.position.set(0, -0.72, 0.8);
+      tree.add(starLight);
+
+      const giftMessages = [
+        "Darilo zate: naj bo vsak dan v novem letu razlog za nasmeh. 🎁",
+        "Skrita želja: več časa za vse, kar te zares razveseljuje. ✨",
+        "Novoletni bonus: sreča, ki jo lahko deliš naprej! 🌟",
+      ];
+      const giftColors = [0xe94e77, 0x3278df, 0x9a61ce];
+
+      function addGift(x, y, size, index) {
+        const gift = new THREE.Group();
+        gift.position.set(x, y, 0.42);
+        tree.add(gift);
+        const bodyMaterial = new THREE.MeshStandardMaterial({
+          color: giftColors[index],
+          roughness: 0.34,
+          metalness: 0.12,
+        });
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(size, size * 0.72, size * 0.72),
+          bodyMaterial,
+        );
+        gift.add(body);
+
+        const ribbonMaterial = new THREE.MeshStandardMaterial({
+          color: index === 1 ? 0xffe083 : 0xffd66b,
+          metalness: 0.55,
+          roughness: 0.23,
+          emissive: 0x8e5520,
+          emissiveIntensity: 0.18,
+        });
+        const ribbon = new THREE.Mesh(
+          new THREE.BoxGeometry(size * 0.16, size * 0.74, size * 0.75),
+          ribbonMaterial,
+        );
+        ribbon.position.z = size * 0.012;
+        gift.add(ribbon);
+        const lidPivot = new THREE.Group();
+        lidPivot.position.set(0, size * 0.39, -size * 0.36);
+        gift.add(lidPivot);
+        const lid = new THREE.Mesh(
+          new THREE.BoxGeometry(size * 1.08, size * 0.15, size * 0.82),
+          bodyMaterial,
+        );
+        lid.position.z = size * 0.36;
+        lidPivot.add(lid);
+        const lidRibbon = new THREE.Mesh(
+          new THREE.BoxGeometry(size * 0.17, size * 0.17, size * 0.85),
+          ribbonMaterial,
+        );
+        lidRibbon.position.z = size * 0.36;
+        lidPivot.add(lidRibbon);
+
+        const bow = new THREE.Mesh(
+          new THREE.TorusGeometry(size * 0.16, size * 0.035, 8, 16),
+          ribbonMaterial,
+        );
+        bow.position.set(0, size * 0.49, size * 0.36);
+        bow.scale.set(1, 0.55, 1);
+        gift.add(bow);
+        const entry = { group: gift, lid: lidPivot, opened: false, size };
+        gifts.push(entry);
+        const data = { kind: "gift", entry, message: giftMessages[index] };
+        registerInteractive(body, data);
+        registerInteractive(lid, data);
+        registerInteractive(bow, data);
+      }
+
+      addGift(-1.05, -4.12, 0.78, 0);
+      addGift(0, -4.19, 0.62, 1);
+      addGift(1.02, -4.12, 0.76, 2);
+
+      const skyStarGeometry = new THREE.ShapeGeometry(treeStarShape);
+      const skyStarMaterial = new THREE.MeshStandardMaterial({
+        color: 0xfff0b5,
+        emissive: 0xffd166,
+        emissiveIntensity: 1.2,
+        side: THREE.DoubleSide,
+      });
+      for (let i = 0; i < 12; i++) {
+        const star = new THREE.Mesh(skyStarGeometry, skyStarMaterial.clone());
+        const starHalfWidth = Math.max(1, 5 * (window.innerWidth / window.innerHeight) - 0.3);
+        const x = random(-starHalfWidth, starHalfWidth);
+        const y = random(-0.2, 4.3);
+        star.position.set(x, y, 0.2);
+        star.scale.setScalar(random(0.11, 0.22));
+        star.rotation.z = random(0, Math.PI);
+        scene.add(star);
+        const entry = { object: star, phase: random(0, Math.PI * 2), speed: random(0.3, 0.8) };
+        twinklingStars.push(entry);
+        registerInteractive(star, {
+          kind: "sky-star",
+          message: clickMessages[(i + 2) % clickMessages.length],
+          entry,
+        });
+      }
+
       const fireworks = [];
       const rockets = [];
-      const palettes = {
-        rainbow: [0xffd166, 0xff3864, 0x21e6c1, 0x6b7bff, 0xff7bff, 0xffffff],
-        neon: [0x00f5ff, 0xff00e5, 0x7dff00, 0x8c52ff, 0xffffff],
-        gold: [0xffd166, 0xffa62b, 0xff4b4b, 0xfff3b0, 0xffffff],
-      };
-      const sizeScales = { large: 1.5, medium: 1, small: 0.68 };
-      const colorPicker = document.querySelector("#firework-color");
-      const shapePicker = document.querySelector("#firework-shape");
-      const sizePicker = document.querySelector("#firework-size");
+      const comets = [];
+      const lightFlashes = [];
+      const fireworkColors = [0xffd166, 0xff5964, 0x62caff, 0xc98bff, 0xfff1c1];
 
-      function burst(x, y) {
-        const scale = sizeScales[sizePicker.value];
-        const count = Math.round(190 * scale);
+      function burst(x, y, magical = false) {
+        const count = magical ? 250 : 220;
         const positions = new Float32Array(count * 3);
         const colors = new Float32Array(count * 3);
+        const trailPositions = new Float32Array(count * 6);
+        const trailColors = new Float32Array(count * 6);
         const velocities = [];
         const color = new THREE.Color();
-        const palette = palettes[colorPicker.value];
-        const selectedShape = shapePicker.value;
-        const shapes = ["circle", "star", "heart"];
-        const shape = selectedShape === "mix"
-          ? shapes[Math.floor(Math.random() * shapes.length)]
-          : selectedShape;
+        const shellColor = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
 
         for (let i = 0; i < count; i++) {
           positions[i * 3] = x;
           positions[i * 3 + 1] = y;
           positions[i * 3 + 2] = 1;
-          color.setHex(palette[i % palette.length]);
+          const sparkColor = i % 9 === 0 ? 0xffffff : i % 5 === 0 ? 0xffd166 : shellColor;
+          color.setHex(sparkColor);
           colors[i * 3] = color.r;
           colors[i * 3 + 1] = color.g;
           colors[i * 3 + 2] = color.b;
 
-          const angle = (i / count) * Math.PI * 2;
-          const speed = random(2.2, 4.2) * scale;
-          let directionX = Math.cos(angle);
-          let directionY = Math.sin(angle);
-
-          if (shape === "star") {
-            const radius = 0.63 + 0.37 * Math.cos(angle * 5);
-            directionX *= radius;
-            directionY *= radius;
-          } else if (shape === "heart") {
-            const t = angle;
-            directionX = (16 * Math.sin(t) ** 3) / 17;
-            directionY = (13 * Math.cos(t) - 5 * Math.cos(2 * t)
-              - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17;
+          for (let j = 0; j < 6; j += 3) {
+            trailColors[i * 6 + j] = color.r;
+            trailColors[i * 6 + j + 1] = color.g;
+            trailColors[i * 6 + j + 2] = color.b;
           }
 
-          velocities.push({ x: directionX * speed, y: directionY * speed });
+          const angle = (i / count) * Math.PI * 2 + random(-0.012, 0.012);
+          const speed = random(2.1, 4.1) * (magical && i % 2 === 0 ? 1.25 : 1);
+          velocities.push({
+            x: Math.cos(angle) * speed,
+            y: Math.sin(angle) * speed,
+            drag: random(0.18, 0.42),
+            gravity: random(1.8, 2.6),
+          });
         }
 
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
         geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        const trailGeometry = new THREE.BufferGeometry();
+        trailGeometry.setAttribute("position", new THREE.BufferAttribute(trailPositions, 3));
+        trailGeometry.setAttribute("color", new THREE.BufferAttribute(trailColors, 3));
         const material = new THREE.PointsMaterial({
-          size: 8.5 * scale,
+          size: 4.4,
           vertexColors: true,
           transparent: true,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         });
+        const trailMaterial = new THREE.LineBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.7,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
         const points = new THREE.Points(geometry, material);
-        scene.add(points);
-        fireworks.push({ points, velocities, age: 0, lifetime: 2.2 });
+        const trails = new THREE.LineSegments(trailGeometry, trailMaterial);
+        scene.add(points, trails);
+        fireworks.push({ points, trails, velocities, age: 0, lifetime: magical ? 2.8 : 2.4 });
+        const flash = new THREE.PointLight(
+          magical ? 0xffe083 : shellColor,
+          magical ? 5 : 2.4,
+          magical ? 7 : 4.5,
+          2,
+        );
+        flash.position.set(x, y, 2);
+        scene.add(flash);
+        lightFlashes.push({
+          light: flash,
+          initialIntensity: flash.intensity,
+          age: 0,
+          lifetime: magical ? 0.65 : 0.38,
+        });
       }
 
       function launchRocket() {
         const halfWidth = 5 * (window.innerWidth / window.innerHeight);
         const x = random(-Math.min(3.8, halfWidth), Math.min(3.8, halfWidth));
         const y = -5.3;
-        const palette = palettes[colorPicker.value];
-        const color = palette[Math.floor(Math.random() * palette.length)];
-        const trailCount = 14;
+        const color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+        const trailCount = 22;
         const history = Array.from({ length: trailCount }, () => ({ x, y }));
         const trailPositions = new Float32Array(trailCount * 3);
 
@@ -361,7 +791,7 @@
         trailGeometry.setAttribute("position", new THREE.BufferAttribute(trailPositions, 3));
         const trailMaterial = new THREE.PointsMaterial({
           color,
-          size: 3.5,
+          size: 2.8,
           transparent: true,
           opacity: 0.72,
           blending: THREE.AdditiveBlending,
@@ -375,8 +805,8 @@
           3,
         ));
         const headMaterial = new THREE.PointsMaterial({
-          color,
-          size: 9,
+          color: 0xfff5dc,
+          size: 12,
           transparent: true,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
@@ -386,8 +816,9 @@
         rockets.push({
           x,
           y,
+          vx: random(-0.38, 0.38),
+          vy: random(6.6, 7.8),
           targetY: random(0.7, 2.8),
-          speed: random(5.2, 6.8),
           age: 0,
           history,
           trail,
@@ -400,6 +831,124 @@
         window.setTimeout(scheduleRocket, random(2200, 3400));
       }
 
+      function removeComet(comet) {
+        scene.remove(comet.head, comet.tail);
+        comet.head.geometry.dispose();
+        comet.head.material.dispose();
+        comet.tail.geometry.dispose();
+        comet.tail.material.dispose();
+        const index = interactiveTargets.indexOf(comet.head);
+        if (index !== -1) interactiveTargets.splice(index, 1);
+        const cometIndex = comets.indexOf(comet);
+        if (cometIndex !== -1) comets.splice(cometIndex, 1);
+      }
+
+      function launchComet() {
+        const halfWidth = 5 * (window.innerWidth / window.innerHeight);
+        const y = random(2.2, 4.1);
+        const startX = -halfWidth - 1;
+        const tailPositions = new Float32Array(24 * 3);
+        for (let i = 0; i < 24; i++) {
+          tailPositions[i * 3] = startX - i * 0.06;
+          tailPositions[i * 3 + 1] = y - i * 0.025;
+          tailPositions[i * 3 + 2] = 1.2;
+        }
+        const tailGeometry = new THREE.BufferGeometry();
+        tailGeometry.setAttribute("position", new THREE.BufferAttribute(tailPositions, 3));
+        const tail = new THREE.Points(
+          tailGeometry,
+          new THREE.PointsMaterial({
+            color: 0x8be9fd,
+            size: 3,
+            transparent: true,
+            opacity: 0.72,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+          }),
+        );
+        const head = new THREE.Mesh(
+          new THREE.SphereGeometry(0.13, 12, 10),
+          new THREE.MeshPhysicalMaterial({
+            color: 0xc5faff,
+            emissive: 0x54dfff,
+            emissiveIntensity: 2.8,
+            roughness: 0.18,
+            metalness: 0.25,
+          }),
+        );
+        head.position.set(startX, y, 1.3);
+        scene.add(tail, head);
+        const comet = { head, tail, y, age: 0, speed: random(3.2, 4.4) };
+        comets.push(comet);
+        registerInteractive(head, { kind: "comet", comet });
+      }
+
+      function scheduleComet() {
+        launchComet();
+        window.setTimeout(scheduleComet, random(9000, 14000));
+      }
+
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+
+      function findInteractiveTarget(event) {
+        const bounds = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+        pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hit = raycaster.intersectObjects(interactiveTargets, false)[0];
+        return hit?.object ?? null;
+      }
+
+      renderer.domElement.addEventListener("pointermove", (event) => {
+        hoveredTarget = findInteractiveTarget(event);
+        renderer.domElement.style.cursor = hoveredTarget ? "pointer" : "crosshair";
+      });
+
+      renderer.domElement.addEventListener("pointerleave", () => {
+        hoveredTarget = null;
+        renderer.domElement.style.cursor = "default";
+      });
+
+      renderer.domElement.addEventListener("pointerdown", (event) => {
+        const target = findInteractiveTarget(event);
+        const interaction = target?.userData.interaction;
+        if (!interaction) {
+          const point = pointerPosition(event);
+          burst(point.x, point.y);
+          return;
+        }
+
+        const worldPosition = target.getWorldPosition(new THREE.Vector3());
+        if (interaction.kind === "gift") {
+          const gift = interaction.entry;
+          gift.opened = !gift.opened;
+          if (gift.opened) {
+            showDiscovery(interaction.message);
+            burst(worldPosition.x, worldPosition.y + 0.3);
+          } else {
+            showDiscovery("Darilce je spet varno zavito. Klikni ga, ko boš pripravljen na novo presenečenje! 🎀");
+          }
+        } else if (interaction.kind === "tree-star") {
+          starPulse = 1;
+          showDiscovery(interaction.message);
+          burst(worldPosition.x, worldPosition.y, true);
+        } else if (interaction.kind === "sky-star") {
+          interaction.entry.pulse = 1;
+          showDiscovery(interaction.message);
+          burst(worldPosition.x, worldPosition.y);
+        } else if (interaction.kind === "ornament") {
+          interaction.entry.pulse = 1;
+          showDiscovery(interaction.message);
+          burst(worldPosition.x, worldPosition.y);
+        } else if (interaction.kind === "comet") {
+          const comet = interaction.comet;
+          showDiscovery("Ujemi zvezdni utrinek in si nekaj zaželi! ☄️");
+          burst(comet.head.position.x, comet.head.position.y, true);
+          removeComet(comet);
+        }
+      });
+
       function pointerPosition(event) {
         const bounds = renderer.domElement.getBoundingClientRect();
         const aspect = bounds.width / bounds.height;
@@ -408,11 +957,6 @@
           y: (1 - (event.clientY - bounds.top) / bounds.height * 2) * 5,
         };
       }
-
-      renderer.domElement.addEventListener("pointerdown", (event) => {
-        const point = pointerPosition(event);
-        burst(point.x, point.y);
-      });
 
       document.querySelector("#firework-button").addEventListener("click", () => {
         for (let i = 0; i < 3; i++) {
@@ -429,6 +973,19 @@
         camera.updateProjectionMatrix();
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
+        const halfWidth = 5 * aspect;
+        moon.position.x = -halfWidth + 1.35;
+        moonlight.position.x = -halfWidth + 1.35;
+        for (const mountain of mountainMeshes) {
+          mountain.body.position.x = mountain.ratio * halfWidth;
+          mountain.cap.position.x = mountain.ratio * halfWidth;
+        }
+        for (const fly of fireflyEntries) fly.x = fly.xRatio * halfWidth;
+        const nextTreeScale = aspect < 0.9 ? 0.68 : 1;
+        tree.scale.setScalar(nextTreeScale);
+        tree.position.x = aspect < 0.9
+          ? Math.max(0, 5 * aspect - 1.15)
+          : Math.max(1.25, 5 * aspect - 1.9);
       }
       resize();
       window.addEventListener("resize", resize);
@@ -451,13 +1008,99 @@
           }
         }
         snowGeometry.attributes.position.needsUpdate = true;
+        const nearPositions = nearSnowGeometry.attributes.position.array;
+        for (let i = 0; i < nearSnowCount; i++) {
+          const index = i * 3;
+          nearPositions[index + 1] -= nearSnowSpeeds[i] * delta;
+          nearPositions[index] += Math.sin(time * 0.0008 + i) * delta * 0.2;
+          if (nearPositions[index + 1] < -5.2) {
+            nearPositions[index + 1] = 5.2;
+            nearPositions[index] = random(-halfWidth, halfWidth);
+          }
+        }
+        nearSnowGeometry.attributes.position.needsUpdate = true;
         starMaterial.opacity = 0.72 + Math.sin(time * 0.002) * 0.2;
+        auroraMaterial.uniforms.uTime.value = time / 1000;
+        bulbMaterial.emissiveIntensity = 1.15 + (Math.sin(time * 0.004) + 1) * 0.55;
+
+        for (let i = 0; i < fireflyEntries.length; i++) {
+          const fly = fireflyEntries[i];
+          const phase = time * 0.001 * fly.speed + fly.phase;
+          fireflyDummy.position.set(
+            fly.x + Math.sin(phase) * 0.14,
+            fly.y + Math.cos(phase * 0.8) * 0.2,
+            fly.z + Math.sin(phase * 0.6) * 0.12,
+          );
+          fireflyDummy.scale.setScalar(0.65 + (Math.sin(phase * 2) + 1) * 0.45);
+          fireflyDummy.updateMatrix();
+          fireflies.setMatrixAt(i, fireflyDummy.matrix);
+        }
+        fireflies.instanceMatrix.needsUpdate = true;
+        for (const { light, fly } of fireflyLights) {
+          const phase = time * 0.001 * fly.speed + fly.phase;
+          light.position.set(fly.x, fly.y + Math.cos(phase * 0.8) * 0.2, fly.z);
+          light.intensity = 0.15 + (Math.sin(phase * 2) + 1) * 0.28;
+        }
+
+        treeStar.rotation.z = time * 0.0007;
+        starPulse = Math.max(0, starPulse - delta * 1.7);
+        const starHover = hoveredTarget === treeStar ? 0.28 : 0;
+        treeStar.scale.setScalar(1 + starPulse * 0.7 + starHover);
+        treeStar.material.emissiveIntensity = 2.1 + starPulse * 5 + starHover * 2;
+        starLight.intensity = 2.4 + starPulse * 11 + starHover * 4;
+
+        for (const entry of ornaments) {
+          const object = entry.object;
+          entry.pulse = Math.max(0, (entry.pulse ?? 0) - delta * 2.5);
+          const hover = hoveredTarget === object ? 0.28 : 0;
+          const shimmer = 1 + Math.sin(time * 0.0025 + entry.phase) * 0.08;
+          object.scale.copy(object.userData.baseScale).multiplyScalar(shimmer + entry.pulse * 0.7 + hover);
+          object.rotation.y += delta * (0.45 + entry.pulse);
+          object.material.emissiveIntensity = 0.3 + entry.pulse * 1.8 + hover;
+        }
+
+        for (const entry of twinklingStars) {
+          const object = entry.object;
+          entry.pulse = Math.max(0, (entry.pulse ?? 0) - delta * 2);
+          const hover = hoveredTarget === object ? 0.35 : 0;
+          const twinkle = 1 + Math.sin(time * entry.speed + entry.phase) * 0.12;
+          object.scale.copy(object.userData.baseScale).multiplyScalar(twinkle + entry.pulse + hover);
+          object.rotation.z += delta * 0.12;
+          object.material.emissiveIntensity = 1.2 + entry.pulse * 2 + hover;
+        }
+
+        for (const gift of gifts) {
+          const targetAngle = gift.opened ? -1.35 : 0;
+          gift.lid.rotation.x += (targetAngle - gift.lid.rotation.x) * Math.min(1, delta * 8);
+          const giftHover = hoveredTarget?.userData.interaction?.entry === gift;
+          const targetScale = giftHover ? 1.08 : 1;
+          gift.group.scale.setScalar(gift.group.scale.x + (targetScale - gift.group.scale.x) * Math.min(1, delta * 10));
+        }
+
+        for (let i = comets.length - 1; i >= 0; i--) {
+          const comet = comets[i];
+          comet.age += delta;
+          comet.head.position.x += comet.speed * delta;
+          comet.head.position.y = comet.y + Math.sin(comet.age * 2.4) * 0.1;
+          const cometHover = hoveredTarget === comet.head;
+          comet.head.scale.setScalar(cometHover ? 1.55 : 1);
+          comet.head.material.emissiveIntensity = cometHover ? 5 : 2.8;
+          const tailPositions = comet.tail.geometry.attributes.position.array;
+          for (let j = 0; j < tailPositions.length / 3; j++) {
+            tailPositions[j * 3] = comet.head.position.x - j * 0.09;
+            tailPositions[j * 3 + 1] = comet.head.position.y - j * 0.035;
+          }
+          comet.tail.geometry.attributes.position.needsUpdate = true;
+          if (comet.head.position.x > halfWidth + 1) removeComet(comet);
+        }
 
         for (let i = rockets.length - 1; i >= 0; i--) {
           const rocket = rockets[i];
           rocket.age += delta;
-          rocket.y += rocket.speed * delta;
-          const driftX = rocket.x + Math.sin(rocket.age * 4) * 0.06;
+          rocket.x += rocket.vx * delta;
+          rocket.y += rocket.vy * delta;
+          rocket.vy -= 1.9 * delta;
+          const driftX = rocket.x;
           rocket.history.unshift({ x: driftX, y: rocket.y });
           rocket.history.pop();
 
@@ -473,7 +1116,7 @@
           headPosition[1] = rocket.y;
           rocket.head.geometry.attributes.position.needsUpdate = true;
 
-          if (rocket.y >= rocket.targetY) {
+          if (rocket.y >= rocket.targetY || rocket.vy <= 0) {
             scene.remove(rocket.trail, rocket.head);
             rocket.trail.geometry.dispose();
             rocket.trail.material.dispose();
@@ -488,21 +1131,47 @@
           const firework = fireworks[i];
           firework.age += delta;
           const fireworkPositions = firework.points.geometry.attributes.position.array;
+          const trailPositions = firework.trails.geometry.attributes.position.array;
           for (let j = 0; j < firework.velocities.length; j++) {
             const index = j * 3;
             const velocity = firework.velocities[j];
+            const drag = Math.exp(-velocity.drag * delta);
+            velocity.x *= drag;
+            velocity.y = (velocity.y - velocity.gravity * delta) * drag;
             fireworkPositions[index] += velocity.x * delta;
             fireworkPositions[index + 1] += velocity.y * delta;
-            velocity.y -= 1.8 * delta;
+            const trailIndex = j * 6;
+            trailPositions[trailIndex] = fireworkPositions[index];
+            trailPositions[trailIndex + 1] = fireworkPositions[index + 1];
+            trailPositions[trailIndex + 2] = 1.05;
+            trailPositions[trailIndex + 3] = fireworkPositions[index] - velocity.x * 0.035;
+            trailPositions[trailIndex + 4] = fireworkPositions[index + 1] - velocity.y * 0.035;
+            trailPositions[trailIndex + 5] = 1.05;
           }
           firework.points.geometry.attributes.position.needsUpdate = true;
-          firework.points.material.opacity = Math.max(0, 1 - firework.age / firework.lifetime);
+          firework.trails.geometry.attributes.position.needsUpdate = true;
+          const remaining = Math.max(0, 1 - firework.age / firework.lifetime);
+          firework.points.material.opacity = remaining;
+          firework.trails.material.opacity = remaining * 0.68;
 
           if (firework.age >= firework.lifetime) {
-            scene.remove(firework.points);
+            scene.remove(firework.points, firework.trails);
             firework.points.geometry.dispose();
             firework.points.material.dispose();
+            firework.trails.geometry.dispose();
+            firework.trails.material.dispose();
             fireworks.splice(i, 1);
+          }
+        }
+
+        for (let i = lightFlashes.length - 1; i >= 0; i--) {
+          const flash = lightFlashes[i];
+          flash.age += delta;
+          const remaining = Math.max(0, 1 - flash.age / flash.lifetime);
+          flash.light.intensity = flash.initialIntensity * remaining * remaining;
+          if (flash.age >= flash.lifetime) {
+            scene.remove(flash.light);
+            lightFlashes.splice(i, 1);
           }
         }
 
@@ -510,6 +1179,7 @@
       }
       requestAnimationFrame(animate);
       setTimeout(scheduleRocket, 900);
+      setTimeout(scheduleComet, 5200);
       setTimeout(() => burst(0, 1.8), 650);
     </script>
   </body>
