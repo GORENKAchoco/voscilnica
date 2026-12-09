@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="sl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080d2c" />
+    <title>Srečno novo leto 2027!</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #080d2c;
+        color: #fff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        min-height: 100svh;
+        margin: 0;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 15% 82%, rgb(40 101 183 / 35%) 0, transparent 42%),
+          radial-gradient(ellipse at 88% 40%, rgb(118 43 163 / 28%) 0, transparent 38%),
+          radial-gradient(ellipse at 50% 110%, #344d91 0, transparent 52%),
+          linear-gradient(180deg, #080d2c 0%, #151b50 55%, #26345d 100%);
+      }
+
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        min-height: 100vh;
+        min-height: 100svh;
+        place-content: center;
+        justify-items: center;
+        padding: 2rem 1.25rem 5rem;
+        text-align: center;
+        pointer-events: none;
+      }
+
+      .greeting {
+        max-width: 42rem;
+        animation: arrive 1.1s ease-out both;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.7rem, 9vw, 6.5rem);
+        font-weight: 800;
+        line-height: 0.98;
+        letter-spacing: -0.065em;
+        text-wrap: balance;
+        text-shadow: 0 0 42px rgb(131 166 255 / 48%), 0 4px 24px rgb(0 0 0 / 35%);
+      }
+
+      h1 span {
+        display: block;
+        margin-top: 0.12em;
+        color: #ffe083;
+        text-shadow: 0 0 18px rgb(255 222 105 / 72%), 0 0 48px rgb(255 112 77 / 48%);
+      }
+
+      .message {
+        margin: 1.4rem 0 1.8rem;
+        color: #e0e7ff;
+        font-size: clamp(1rem, 2.5vw, 1.25rem);
+        line-height: 1.6;
+        text-wrap: balance;
+      }
+
+      button {
+        pointer-events: auto;
+        border: 1px solid rgb(255 255 255 / 55%);
+        border-radius: 999px;
+        padding: 0.85rem 1.35rem;
+        color: #17142a;
+        background: linear-gradient(135deg, #ffe59a, #ffb7a3);
+        box-shadow: 0 8px 30px rgb(255 178 125 / 25%);
+        font: inherit;
+        font-weight: 750;
+        cursor: pointer;
+        transition: transform 160ms ease, box-shadow 160ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 12px 36px rgb(255 178 125 / 40%);
+      }
+
+      button:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 4px;
+      }
+
+      .controls {
+        position: fixed;
+        z-index: 2;
+        top: 1rem;
+        left: 1rem;
+        width: min(17rem, calc(100vw - 2rem));
+        color: #f5f6ff;
+        font-size: 0.9rem;
+        pointer-events: auto;
+      }
+
+      .controls summary {
+        width: fit-content;
+        border: 1px solid rgb(255 255 255 / 32%);
+        border-radius: 999px;
+        padding: 0.65rem 0.95rem;
+        background: rgb(12 17 51 / 78%);
+        box-shadow: 0 6px 24px rgb(0 0 0 / 20%);
+        cursor: pointer;
+        list-style: none;
+        backdrop-filter: blur(12px);
+      }
+
+      .controls summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .control-list {
+        display: grid;
+        gap: 0.7rem;
+        margin-top: 0.6rem;
+        border: 1px solid rgb(255 255 255 / 22%);
+        border-radius: 1rem;
+        padding: 0.9rem;
+        background: rgb(12 17 51 / 88%);
+        box-shadow: 0 12px 32px rgb(0 0 0 / 25%);
+        backdrop-filter: blur(14px);
+      }
+
+      .control-list label {
+        display: grid;
+        gap: 0.25rem;
+        color: #dce5ff;
+        font-size: 0.78rem;
+      }
+
+      .control-list select {
+        width: 100%;
+        border: 1px solid rgb(255 255 255 / 28%);
+        border-radius: 0.55rem;
+        padding: 0.5rem 0.6rem;
+        color: white;
+        background: #202750;
+        font: inherit;
+        font-size: 0.88rem;
+      }
+
+      .control-list select:focus-visible {
+        outline: 2px solid #ffe083;
+        outline-offset: 2px;
+      }
+
+      @keyframes arrive {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <details class="controls">
+      <summary>🎆 Nastavi ognjemet</summary>
+      <div class="control-list">
+        <label for="firework-color">Barve
+          <select id="firework-color">
+            <option value="rainbow">Mavrične</option>
+            <option value="neon">Neonske</option>
+            <option value="gold">Zlata in rdeča</option>
+          </select>
+        </label>
+        <label for="firework-shape">Oblika
+          <select id="firework-shape">
+            <option value="mix">Mešanica</option>
+            <option value="circle">Krog</option>
+            <option value="star">Zvezda</option>
+            <option value="heart">Srce</option>
+          </select>
+        </label>
+        <label for="firework-size">Velikost
+          <select id="firework-size">
+            <option value="large">Velik</option>
+            <option value="medium">Srednji</option>
+            <option value="small">Majhen</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    <main>
+      <section class="greeting" aria-labelledby="title">
+        <h1 id="title">Srečno novo leto<span>2027!</span></h1>
+        <p class="message">Naj bo novo leto polno toplih trenutkov, veselja in čudovitih presenečenj.</p>
+        <button id="firework-button" type="button">🎆 Izstreli ognjemet!</button>
+      </section>
+    </main>
+    <script type="module">
+      import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+      camera.position.z = 10;
+
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x000000, 0);
+      document.body.prepend(renderer.domElement);
+
+      const random = (min, max) => min + Math.random() * (max - min);
+      const snowCount = window.innerWidth < 600 ? 650 : 1100;
+      const snowPositions = new Float32Array(snowCount * 3);
+      const snowSpeeds = new Float32Array(snowCount);
+
+      for (let i = 0; i < snowCount; i++) {
+        snowPositions[i * 3] = random(-8, 8);
+        snowPositions[i * 3 + 1] = random(-5, 5);
+        snowPositions[i * 3 + 2] = random(-2, 2);
+        snowSpeeds[i] = random(0.45, 1.25);
+      }
+
+      const snowGeometry = new THREE.BufferGeometry();
+      snowGeometry.setAttribute("position", new THREE.BufferAttribute(snowPositions, 3));
+      const snow = new THREE.Points(
+        snowGeometry,
+        new THREE.PointsMaterial({
+          color: 0xe7f1ff,
+          size: 2.6,
+          transparent: true,
+          opacity: 0.94,
+          depthWrite: false,
+        }),
+      );
+      scene.add(snow);
+
+      const starPositions = new Float32Array(220 * 3);
+      for (let i = 0; i < 220; i++) {
+        starPositions[i * 3] = random(-8, 8);
+        starPositions[i * 3 + 1] = random(-4.5, 4.5);
+        starPositions[i * 3 + 2] = -1;
+      }
+      const starGeometry = new THREE.BufferGeometry();
+      starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+      const starMaterial = new THREE.PointsMaterial({
+        color: 0xffe6a8,
+        size: 2.2,
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+      });
+      scene.add(new THREE.Points(starGeometry, starMaterial));
+
+      const fireworks = [];
+      const rockets = [];
+      const palettes = {
+        rainbow: [0xffd166, 0xff3864, 0x21e6c1, 0x6b7bff, 0xff7bff, 0xffffff],
+        neon: [0x00f5ff, 0xff00e5, 0x7dff00, 0x8c52ff, 0xffffff],
+        gold: [0xffd166, 0xffa62b, 0xff4b4b, 0xfff3b0, 0xffffff],
+      };
+      const sizeScales = { large: 1.5, medium: 1, small: 0.68 };
+      const colorPicker = document.querySelector("#firework-color");
+      const shapePicker = document.querySelector("#firework-shape");
+      const sizePicker = document.querySelector("#firework-size");
+
+      function burst(x, y) {
+        const scale = sizeScales[sizePicker.value];
+        const count = Math.round(190 * scale);
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const velocities = [];
+        const color = new THREE.Color();
+        const palette = palettes[colorPicker.value];
+        const selectedShape = shapePicker.value;
+        const shapes = ["circle", "star", "heart"];
+        const shape = selectedShape === "mix"
+          ? shapes[Math.floor(Math.random() * shapes.length)]
+          : selectedShape;
+
+        for (let i = 0; i < count; i++) {
+          positions[i * 3] = x;
+          positions[i * 3 + 1] = y;
+          positions[i * 3 + 2] = 1;
+          color.setHex(palette[i % palette.length]);
+          colors[i * 3] = color.r;
+          colors[i * 3 + 1] = color.g;
+          colors[i * 3 + 2] = color.b;
+
+          const angle = (i / count) * Math.PI * 2;
+          const speed = random(2.2, 4.2) * scale;
+          let directionX = Math.cos(angle);
+          let directionY = Math.sin(angle);
+
+          if (shape === "star") {
+            const radius = 0.63 + 0.37 * Math.cos(angle * 5);
+            directionX *= radius;
+            directionY *= radius;
+          } else if (shape === "heart") {
+            const t = angle;
+            directionX = (16 * Math.sin(t) ** 3) / 17;
+            directionY = (13 * Math.cos(t) - 5 * Math.cos(2 * t)
+              - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17;
+          }
+
+          velocities.push({ x: directionX * speed, y: directionY * speed });
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        const material = new THREE.PointsMaterial({
+          size: 8.5 * scale,
+          vertexColors: true,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        const points = new THREE.Points(geometry, material);
+        scene.add(points);
+        fireworks.push({ points, velocities, age: 0, lifetime: 2.2 });
+      }
+
+      function launchRocket() {
+        const halfWidth = 5 * (window.innerWidth / window.innerHeight);
+        const x = random(-Math.min(3.8, halfWidth), Math.min(3.8, halfWidth));
+        const y = -5.3;
+        const palette = palettes[colorPicker.value];
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        const trailCount = 14;
+        const history = Array.from({ length: trailCount }, () => ({ x, y }));
+        const trailPositions = new Float32Array(trailCount * 3);
+
+        for (let i = 0; i < trailCount; i++) {
+          trailPositions[i * 3] = x;
+          trailPositions[i * 3 + 1] = y;
+          trailPositions[i * 3 + 2] = 1.5;
+        }
+
+        const trailGeometry = new THREE.BufferGeometry();
+        trailGeometry.setAttribute("position", new THREE.BufferAttribute(trailPositions, 3));
+        const trailMaterial = new THREE.PointsMaterial({
+          color,
+          size: 3.5,
+          transparent: true,
+          opacity: 0.72,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        const trail = new THREE.Points(trailGeometry, trailMaterial);
+
+        const headGeometry = new THREE.BufferGeometry();
+        headGeometry.setAttribute("position", new THREE.BufferAttribute(
+          new Float32Array([x, y, 1.6]),
+          3,
+        ));
+        const headMaterial = new THREE.PointsMaterial({
+          color,
+          size: 9,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        const head = new THREE.Points(headGeometry, headMaterial);
+        scene.add(trail, head);
+        rockets.push({
+          x,
+          y,
+          targetY: random(0.7, 2.8),
+          speed: random(5.2, 6.8),
+          age: 0,
+          history,
+          trail,
+          head,
+        });
+      }
+
+      function scheduleRocket() {
+        launchRocket();
+        window.setTimeout(scheduleRocket, random(2200, 3400));
+      }
+
+      function pointerPosition(event) {
+        const bounds = renderer.domElement.getBoundingClientRect();
+        const aspect = bounds.width / bounds.height;
+        return {
+          x: ((event.clientX - bounds.left) / bounds.width * 2 - 1) * 5 * aspect,
+          y: (1 - (event.clientY - bounds.top) / bounds.height * 2) * 5,
+        };
+      }
+
+      renderer.domElement.addEventListener("pointerdown", (event) => {
+        const point = pointerPosition(event);
+        burst(point.x, point.y);
+      });
+
+      document.querySelector("#firework-button").addEventListener("click", () => {
+        for (let i = 0; i < 3; i++) {
+          setTimeout(launchRocket, i * 280);
+        }
+      });
+
+      function resize() {
+        const aspect = window.innerWidth / window.innerHeight;
+        camera.left = -5 * aspect;
+        camera.right = 5 * aspect;
+        camera.top = 5;
+        camera.bottom = -5;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      let previousTime = 0;
+      function animate(time) {
+        requestAnimationFrame(animate);
+        const delta = Math.min((time - previousTime) / 1000, 0.04);
+        previousTime = time;
+
+        const positions = snowGeometry.attributes.position.array;
+        const halfWidth = 5 * (window.innerWidth / window.innerHeight);
+        for (let i = 0; i < snowCount; i++) {
+          const index = i * 3;
+          positions[index + 1] -= snowSpeeds[i] * delta;
+          positions[index] += Math.sin(time * 0.0005 + i) * delta * 0.12;
+          if (positions[index + 1] < -5.2) {
+            positions[index + 1] = 5.2;
+            positions[index] = random(-halfWidth, halfWidth);
+          }
+        }
+        snowGeometry.attributes.position.needsUpdate = true;
+        starMaterial.opacity = 0.72 + Math.sin(time * 0.002) * 0.2;
+
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const rocket = rockets[i];
+          rocket.age += delta;
+          rocket.y += rocket.speed * delta;
+          const driftX = rocket.x + Math.sin(rocket.age * 4) * 0.06;
+          rocket.history.unshift({ x: driftX, y: rocket.y });
+          rocket.history.pop();
+
+          const trailPositions = rocket.trail.geometry.attributes.position.array;
+          for (let j = 0; j < rocket.history.length; j++) {
+            trailPositions[j * 3] = rocket.history[j].x;
+            trailPositions[j * 3 + 1] = rocket.history[j].y;
+          }
+          rocket.trail.geometry.attributes.position.needsUpdate = true;
+
+          const headPosition = rocket.head.geometry.attributes.position.array;
+          headPosition[0] = driftX;
+          headPosition[1] = rocket.y;
+          rocket.head.geometry.attributes.position.needsUpdate = true;
+
+          if (rocket.y >= rocket.targetY) {
+            scene.remove(rocket.trail, rocket.head);
+            rocket.trail.geometry.dispose();
+            rocket.trail.material.dispose();
+            rocket.head.geometry.dispose();
+            rocket.head.material.dispose();
+            burst(driftX, rocket.y);
+            rockets.splice(i, 1);
+          }
+        }
+
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const firework = fireworks[i];
+          firework.age += delta;
+          const fireworkPositions = firework.points.geometry.attributes.position.array;
+          for (let j = 0; j < firework.velocities.length; j++) {
+            const index = j * 3;
+            const velocity = firework.velocities[j];
+            fireworkPositions[index] += velocity.x * delta;
+            fireworkPositions[index + 1] += velocity.y * delta;
+            velocity.y -= 1.8 * delta;
+          }
+          firework.points.geometry.attributes.position.needsUpdate = true;
+          firework.points.material.opacity = Math.max(0, 1 - firework.age / firework.lifetime);
+
+          if (firework.age >= firework.lifetime) {
+            scene.remove(firework.points);
+            firework.points.geometry.dispose();
+            firework.points.material.dispose();
+            fireworks.splice(i, 1);
+          }
+        }
+
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(animate);
+      setTimeout(scheduleRocket, 900);
+      setTimeout(() => burst(0, 1.8), 650);
+    </script>
+  </body>
+</html>
